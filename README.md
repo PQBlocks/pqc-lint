@@ -1,5 +1,8 @@
 # pqblocks-lint
 
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-lint.svg)](https://pypi.org/project/pqblocks-lint/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/lint/)
+
 Static analysis for Python source that finds cryptographic primitives and says which ones a quantum computer would break (RSA, ECDSA/ECC, X25519) and which it would not (ML-KEM, AES-256, HKDF).
 Use it to build a first inventory of the cryptography in a Python codebase as a **CycloneDX 1.6 CBOM** or a **SARIF 2.1.0** log, as one input to a post-quantum migration plan.
 How it works: it parses the code with Python's `ast` module (the code is never executed), builds a data-flow graph, follows values from key-generation calls to encrypt, sign, exchange and derive calls, and matches the result against a fixed table of name patterns. It is a static-analysis heuristic, **not** a cryptographic module.
@@ -138,3 +141,8 @@ The package reads source files and writes one output file. It never imports or e
 ## Part of PQBlocks
 
 [PQBlocks](https://github.com/PQBlocks) builds open, tested building blocks for the post-quantum transition. This package is its Python cryptography-inventory scanner.
+
+## Package Links
+
+- Package Registry: [PyPI (`pqblocks-lint`)](https://pypi.org/project/pqblocks-lint/)
+- Documentation: [PQBlocks Docs](https://pqblocks.github.io/packages/lint/)
