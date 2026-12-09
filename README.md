@@ -38,6 +38,44 @@ pqblocks-lint analyze --target src/ --format sarif --output crypto.sarif --seed 
 - **Honest about accuracy:** [BENCHMARKS.md](BENCHMARKS.md) compares the tool, file by file, with a third-party scanner on a 16-file labelled corpus, and lists every miss.
 - **Licence:** Apache-2.0. Pure Python. Analysis needs only `networkx` and the standard library.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    IN["Python Source (.py file or directory)"] --> CLI["pqblocks_lint.cli (parse_cli_arguments & LintArgs)"]
+    CLI --> GRAPH["pqblocks_lint.graph (build_cfg_cg via ast + networkx.DiGraph)"]
+    GRAPH --> TAINT["pqblocks_lint.taint (propagate_taint & propagate_taint_interprocedural)"]
+    TAINT --> CLS["pqblocks_lint.classifier (classify & PRIMITIVE_MAP -> FIPSParams)"]
+    CLS --> SER["pqblocks_lint.serialize (emit_outputs)"]
+    SER -->|"--format cbom"| CBOM["CycloneDX 1.6 CBOM (build_cbom_dict)"]
+    SER -->|"--format sarif"| SARIF["SARIF 2.1.0 Log (build_sarif_dict)"]
+    SER --> EXIT["Deterministic Verdict & Exit Code (0..6)"]
+```
+
+```mermaid
+sequenceDiagram
+    participant Caller as "CLI / Python Caller"
+    participant CLI as "pqblocks_lint.cli"
+    participant Graph as "pqblocks_lint.graph"
+    participant Taint as "pqblocks_lint.taint"
+    participant Classifier as "pqblocks_lint.classifier"
+    participant Serialize as "pqblocks_lint.serialize"
+
+    Caller->>CLI: main(["--target", path, "--format", fmt, "--seed", n])
+    CLI->>CLI: parse_cli_arguments & validate_args
+    loop Each .py file in target
+        CLI->>Graph: build_cfg_cg(source_path)
+        Graph-->>CLI: DiGraph (CRYPTO_SOURCES, CRYPTO_SINKS, _facts)
+        CLI->>Taint: propagate_taint_interprocedural(graph, sources)
+        Taint-->>CLI: tainted_nodes
+        CLI->>Classifier: classify(graph, tainted_nodes)
+        Classifier-->>CLI: list[FIPSParams]
+    end
+    CLI->>Serialize: emit_outputs(assets, fmt, output_path, seed)
+    Serialize-->>CLI: CBOM 1.6 or SARIF 2.1.0 JSON
+    CLI-->>Caller: exit code (0 safe / 1 vulnerable / 2 benign test / 3..6 errors)
+```
+
 ## Usage
 
 ### Command line
