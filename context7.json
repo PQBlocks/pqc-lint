@@ -1,0 +1,24 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "pqblocks-lint",
+  "description": "Python static analyser that finds cryptographic primitives in Python source code (RSA, ECDSA, X25519, ML-KEM, AES) and flags which a quantum computer would break. Emits CycloneDX 1.6 CBOM or SARIF 2.1.0. A heuristic scanner, not a cryptographic module; Ed25519, DSA and finite-field DH are not detected. Version 0.1.0.",
+  "excludeFolders": [
+    "tests",
+    "bench",
+    "benchmarks",
+    "build",
+    "bin",
+    "node_modules",
+    "dist"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "AGENTS.md",
+    "SECURITY.md",
+    "BENCHMARKS.md",
+    "EVIDENCE.md",
+    "TESTING.md",
+    "VERIFICATION_REPORT.md"
+  ]
+}
